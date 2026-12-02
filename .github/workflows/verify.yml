@@ -1,0 +1,30 @@
+name: Verify PR 44493 Windows CLI
+on:
+  push:
+    branches: ['verify/pr-44493-windows-20261202-00baf366']
+permissions:
+  contents: read
+jobs:
+  windows:
+    name: Windows CLI on e5a70fa
+    runs-on: windows-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: e5a70fab25ac3e128ae4662b1341a0a9892983e9
+          persist-credentials: false
+      - uses: ./.github/actions/setup-web
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - name: Test development proxy file watching
+        timeout-minutes: 5
+        working-directory: ./packages/dev-proxy
+        run: pnpm test --run --maxWorkers=1
+      - name: CI pipeline (tree, coverage, build)
+        working-directory: ./cli
+        run: pnpm run ci
