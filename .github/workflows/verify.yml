@@ -1,0 +1,45 @@
+name: Verify Human Input PR 44493
+on:
+  push:
+    branches: ['verify/open-pr-checks-20261203']
+permissions:
+  contents: read
+jobs:
+  human-input:
+    name: Human Input select defaults
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: fb2ef3ddb2204135f673c277727797e6cf25550b
+          persist-credentials: false
+      - uses: ./.github/actions/setup-web
+      - name: Run the affected web unit suites
+        working-directory: web
+        run: >-
+          pnpm test --run
+          app/components/base/chat/chat/answer/human-input-content/__tests__/utils.spec.ts
+          app/components/base/prompt-editor/plugins/hitl-input-block/__tests__/input-field.spec.tsx
+          app/components/workflow/nodes/human-input/components/__tests__/single-run-form.spec.tsx
+          app/components/workflow/nodes/human-input/components/__tests__/variable-in-markdown.spec.tsx
+  windows:
+    name: Windows CLI regression check
+    runs-on: windows-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: fb2ef3ddb2204135f673c277727797e6cf25550b
+          persist-credentials: false
+      - uses: ./.github/actions/setup-web
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - working-directory: packages/dev-proxy
+        run: pnpm test --run --maxWorkers=1
+      - working-directory: cli
+        run: pnpm run ci
